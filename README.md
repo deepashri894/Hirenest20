@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # HireNest website
 
 Next.js 14 (App Router) + Tailwind CSS + Supabase + Framer Motion + Lucide.
@@ -29,3 +30,7 @@ Use only photos you have rights to.
 ## To do before launch
 - Replace sample jobs/internships/testimonials from `/admin`.
 - Have Privacy Policy and Terms reviewed legally.
+=======
+# Hirenest20
+Hirenest manpower and placements
+>>>>>>> f1cf4c31e69c93bcd9fba92613b79d41d6fcff1c
