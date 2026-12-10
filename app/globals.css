@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { scroll-behavior: smooth; }
+body { @apply bg-white font-sans text-slate-700 antialiased; }
+h1, h2, h3, h4 { @apply font-display tracking-tight text-brand-dark; }
+::selection { @apply bg-accent text-white; }
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .section { @apply py-16 sm:py-20 lg:py-24; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60; }
+  .btn-primary { @apply btn bg-accent text-white shadow-lg shadow-accent/25 hover:-translate-y-0.5 hover:bg-accent-dark focus-visible:ring-accent; }
+  .btn-blue { @apply btn bg-brand text-white shadow-lg shadow-brand/15 hover:-translate-y-0.5 hover:bg-brand-dark focus-visible:ring-brand; }
+  .btn-outline { @apply btn border border-white/60 bg-white/5 text-white hover:border-white hover:bg-white hover:text-brand-dark; }
+  .btn-outline-dark { @apply btn border border-brand/20 bg-white text-brand hover:border-brand hover:bg-brand hover:text-white; }
+  .card { @apply rounded-3xl border border-slate-100 bg-white shadow-card; }
+  .input { @apply min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand focus:ring-4 focus:ring-brand/10 sm:text-sm; }
+  .label { @apply mb-2 block text-sm font-semibold text-brand-dark; }
+}
