@@ -3,6 +3,9 @@ import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
+import BackToTop from '@/components/BackToTop';
+import MotionProvider from '@/components/MotionProvider';
+import { BrandIntroOverlay } from '@/components/BrandLoader';
 import { site } from '@/lib/config';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
@@ -44,10 +47,14 @@ export default function RootLayout({ children }) {
     <html lang="en" className={`${inter.variable} ${jakarta.variable}`}>
       <body className="font-sans">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org) }} />
-        <Header />
-        <main>{children}</main>
-        <Footer />
-        <WhatsAppButton />
+        <MotionProvider>
+          <BrandIntroOverlay />
+          <Header />
+          <main>{children}</main>
+          <Footer />
+          <BackToTop />
+          <WhatsAppButton />
+        </MotionProvider>
       </body>
     </html>
   );

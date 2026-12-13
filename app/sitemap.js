@@ -1,6 +1,8 @@
 import { site } from '@/lib/config';
 import { getJobs } from '@/lib/data';
 
+export const revalidate = 0;
+
 export default async function sitemap() {
   const jobs = await getJobs();
   const pages = ['', '/about', '/placements', '/jobs', '/internships', '/contact', '/privacy', '/terms'];

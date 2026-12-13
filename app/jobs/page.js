@@ -2,7 +2,7 @@ import { getCountries, getJobs } from '@/lib/data';
 import PageHero from '@/components/PageHero';
 import JobsExplorer from '@/components/JobsExplorer';
 
-export const revalidate = 60;
+export const revalidate = 0;
 export const metadata = {
   title: 'Jobs & Career Opportunities Abroad',
   description: 'Search and filter international job opportunities by country, industry, experience and job type. Apply online with HireNest overseas recruitment agency.',
