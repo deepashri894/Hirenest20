@@ -16,9 +16,6 @@ export default async function Jobs() {
       <PageHero eyebrow="Careers" title="Jobs & Career Opportunities" text="Search by country, industry, experience and job type, then apply online." />
       <section className="section bg-brand-light">
         <div className="container-x">
-          {jobs.some((j) => j.is_sample) && (
-            <p className="mb-6 rounded-xl bg-accent/10 p-4 text-sm text-accent-dark">Listings marked “Sample” are placeholder content shown until real vacancies are published.</p>
-          )}
           <JobsExplorer jobs={jobs} countries={countries} />
         </div>
       </section>

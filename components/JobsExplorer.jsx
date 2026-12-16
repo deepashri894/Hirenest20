@@ -7,14 +7,33 @@ import JobCard from './JobCard';
 const uniq = (arr) => [...new Set(arr.filter(Boolean))].sort();
 const easeOut = [0.22, 1, 0.36, 1];
 
+const matchesExperience = (jobExperience, filter) => {
+  if (!filter) return true;
+  const experience = String(jobExperience || '').trim().toLowerCase();
+  if (filter === 'Fresher') return experience === 'fresher';
+
+  const years = Number(filter);
+  if (!Number.isFinite(years) || years < 0) return false;
+  if (experience === 'fresher') return years === 0;
+
+  const range = experience.match(/\d+(?:\.\d+)?/g)?.map(Number);
+  if (!range?.length) return false;
+  return years >= range[0] && years <= (range[1] ?? range[0]);
+};
+
 export default function JobsExplorer({ jobs, countries }) {
   const [f, setF] = useState({ q: '', country: '', industry: '', experience: '', type: '' });
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
+  const setExperience = (e) => {
+    const value = e.target.value;
+    if (value === '' || (Number.isFinite(Number(value)) && Number(value) >= 0)) {
+      setF((s) => ({ ...s, experience: value }));
+    }
+  };
   const nameOf = (slug) => countries.find((c) => c.slug === slug)?.name || slug;
 
   const industries = useMemo(() => uniq(jobs.map((j) => j.industry)), [jobs]);
-  const experiences = useMemo(() => uniq(jobs.map((j) => j.experience)), [jobs]);
-  const types = useMemo(() => uniq(jobs.map((j) => j.job_type)), [jobs]);
+  const types = useMemo(() => uniq([...jobs.map((j) => j.job_type), 'Internship']), [jobs]);
 
   const results = jobs.filter((j) => {
     const q = f.q.trim().toLowerCase();
@@ -22,7 +41,7 @@ export default function JobsExplorer({ jobs, countries }) {
       (!q || `${j.title} ${j.industry} ${nameOf(j.country_slug)}`.toLowerCase().includes(q)) &&
       (!f.country || j.country_slug === f.country) &&
       (!f.industry || j.industry === f.industry) &&
-      (!f.experience || j.experience === f.experience) &&
+      matchesExperience(j.experience, f.experience) &&
       (!f.type || j.job_type === f.type)
     );
   });
@@ -56,10 +75,29 @@ export default function JobsExplorer({ jobs, countries }) {
             onChange={set('q')}
           />
         </div>
-        <Select k="country" label="All countries" options={countries.map((c) => ({ value: c.slug, label: c.name }))} />
-        <Select k="industry" label="All industries" options={industries} />
-        <Select k="experience" label="Any experience" options={experiences} />
-        <Select k="type" label="Any job type" options={types} />
+        <Select k="country" label="Countries" options={countries.map((c) => ({ value: c.slug, label: c.name }))} />
+        <Select k="industry" label="Industries" options={industries} />
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            aria-label="Experience"
+            className="input min-w-0 flex-1"
+            type="number"
+            min="0"
+            step="any"
+            placeholder="Experience (years)"
+            value={f.experience === 'Fresher' ? '' : f.experience}
+            onChange={setExperience}
+          />
+          <button
+            type="button"
+            aria-pressed={f.experience === 'Fresher'}
+            className="btn-outline-dark !px-3 !py-3 text-sm"
+            onClick={() => setF((s) => ({ ...s, experience: s.experience === 'Fresher' ? '' : 'Fresher' }))}
+          >
+            Fresher
+          </button>
+        </div>
+        <Select k="type" label="Job Type" options={types} />
         <button
           className="btn-outline-dark !py-3"
           onClick={() => setF({ q: '', country: '', industry: '', experience: '', type: '' })}

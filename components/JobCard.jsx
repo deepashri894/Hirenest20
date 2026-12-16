@@ -13,8 +13,8 @@ export default function JobCard({ job, countryName }) {
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-lg font-bold leading-snug">{job.title}</h3>
         {job.is_sample && (
-          <span className="shrink-0 rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent-dark">
-            Sample
+          <span className="shrink-0 rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-800">
+            Currently Hiring
           </span>
         )}
       </div>
