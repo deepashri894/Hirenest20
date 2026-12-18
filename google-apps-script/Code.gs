@@ -38,6 +38,23 @@ function doPost(event) {
       return jsonResponse({ ok: false, error: 'Unauthorized Apps Script request.' });
     }
 
+    if (request.action === 'uploadImage') {
+      if (request.table !== 'testimonials' ||
+          ['image/jpeg', 'image/png', 'image/webp'].indexOf(request.mimeType) === -1 ||
+          typeof request.fileName !== 'string' ||
+          typeof request.data !== 'string') {
+        throw new Error('Invalid image upload.');
+      }
+      const imageBytes = Utilities.base64Decode(request.data);
+      if (imageBytes.length > 3 * 1024 * 1024) throw new Error('Image must be 3 MB or smaller.');
+      const image = DriveApp.createFile(Utilities.newBlob(imageBytes, request.mimeType, request.fileName));
+      image.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      return jsonResponse({
+        ok: true,
+        data: { url: 'https://drive.google.com/thumbnail?id=' + image.getId() + '&sz=w800' },
+      });
+    }
+
     const spreadsheetId = properties.getProperty('SPREADSHEET_ID');
     if (!spreadsheetId) throw new Error('Run setupHireNest once from the Apps Script editor first.');
     const spreadsheet = SpreadsheetApp.openById(spreadsheetId);

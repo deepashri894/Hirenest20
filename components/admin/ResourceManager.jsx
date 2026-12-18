@@ -40,7 +40,7 @@ function AnimatedCheckbox({ checked, onChange, label }) {
   );
 }
 
-// Generic CRUD table. `fields`: [{ name, label, type: text|textarea|select|bool|list|url, options, required }]
+// Generic CRUD table. `fields`: [{ name, label, type: text|textarea|select|bool|list|url|image, options, required }]
 export default function ResourceManager({ table, pk = 'id', fields, columns, canCreate = true, canDelete = true, order = 'created_at', ascending = false, title, hint }) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -49,6 +49,7 @@ export default function ResourceManager({ table, pk = 'id', fields, columns, can
   const [msg, setMsg] = useState('');
   const [toast, setToast] = useState({ message: '', type: 'success' });
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -94,11 +95,11 @@ export default function ResourceManager({ table, pk = 'id', fields, columns, can
   useEffect(() => {
     if (!editing || isNew) return undefined;
     const onKey = (e) => {
-      if (e.key === 'Escape' && !busy) setEditing(null);
+      if (e.key === 'Escape' && !busy && !uploading) setEditing(null);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [editing, isNew, busy]);
+  }, [editing, isNew, busy, uploading]);
 
   const toForm = (row) => Object.fromEntries(fields.map((f) => [f.name, f.type === 'list' ? (row[f.name] || []).join(', ') : f.type === 'bool' ? row[f.name] ?? true : row[f.name] ?? '']));
   const startNew = () => {
@@ -110,6 +111,25 @@ export default function ResourceManager({ table, pk = 'id', fields, columns, can
     setEditing(toForm({}));
   };
   const startEdit = (row) => { setIsNew(false); setEditing({ ...toForm(row), __pk: row[pk] }); };
+
+  async function uploadImage(fieldName, file) {
+    if (!file) return;
+    setUploading(true); setMsg('');
+    const formData = new FormData();
+    formData.append('file', file);
+    try {
+      const response = await fetch('/api/admin/upload', { method: 'POST', body: formData });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Unable to upload image.');
+      setEditing((current) => ({ ...current, [fieldName]: result.url }));
+      setToast({ message: 'Image uploaded successfully.', type: 'success' });
+    } catch (error) {
+      setMsg(error.message);
+      setToast({ message: error.message || 'Unable to upload image.', type: 'error' });
+    } finally {
+      setUploading(false);
+    }
+  }
 
   async function save(e) {
     e.preventDefault();
@@ -172,7 +192,22 @@ export default function ResourceManager({ table, pk = 'id', fields, columns, can
           ) : (
             <>
               <label className="label">{f.label}{f.required && ' *'}</label>
-              {f.type === 'textarea' ? (
+              {f.type === 'image' ? (
+                <div className="space-y-3">
+                  <input
+                    type="file"
+                    className="input"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={busy || uploading}
+                    onChange={(e) => {
+                      uploadImage(f.name, e.target.files?.[0]);
+                      e.target.value = '';
+                    }}
+                  />
+                  {editing[f.name] && <img src={editing[f.name]} alt="Uploaded photo preview" className="h-20 w-20 rounded-full object-cover" />}
+                  {uploading && <p className="text-sm text-slate-500">Uploading image…</p>}
+                </div>
+              ) : f.type === 'textarea' ? (
                 <textarea className="input" rows={4} required={f.required} value={editing[f.name]} onChange={(e) => setEditing({ ...editing, [f.name]: e.target.value })} />
               ) : f.type === 'select' ? (
                 <select className="input" required={f.required} value={editing[f.name]} onChange={(e) => setEditing({ ...editing, [f.name]: e.target.value })}>
@@ -239,15 +274,15 @@ export default function ResourceManager({ table, pk = 'id', fields, columns, can
             <form onSubmit={save} className="card mb-6 space-y-4 p-6">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-bold">Add new</h3>
-                <button type="button" onClick={() => setEditing(null)} aria-label="Close" className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"><X size={20} /></button>
+                <button type="button" disabled={uploading} onClick={() => setEditing(null)} aria-label="Close" className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"><X size={20} /></button>
               </div>
               {renderFormFields()}
               <div className="flex items-center gap-3 pt-1">
-                <button className="btn-blue" disabled={busy}>
-                  {busy && <Loader2 size={16} className="animate-spin" />}
-                  {busy ? 'Saving…' : 'Save'}
+                <button className="btn-blue" disabled={busy || uploading}>
+                  {(busy || uploading) && <Loader2 size={16} className="animate-spin" />}
+                  {uploading ? 'Uploading…' : busy ? 'Saving…' : 'Save'}
                 </button>
-                <button type="button" onClick={() => setEditing(null)} className="btn-outline-dark">Cancel</button>
+                <button type="button" disabled={uploading} onClick={() => setEditing(null)} className="btn-outline-dark">Cancel</button>
               </div>
             </form>
           </motion.div>
@@ -263,7 +298,7 @@ export default function ResourceManager({ table, pk = 'id', fields, columns, can
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             className="fixed inset-0 z-[75] flex items-center justify-center overflow-y-auto bg-brand-dark/45 p-4 backdrop-blur-sm"
-            onClick={() => !busy && setEditing(null)}
+            onClick={() => !busy && !uploading && setEditing(null)}
           >
             <motion.form
               role="dialog"
@@ -279,14 +314,14 @@ export default function ResourceManager({ table, pk = 'id', fields, columns, can
             >
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 className="text-lg font-bold">Edit</h3>
-                <button type="button" onClick={() => !busy && setEditing(null)} aria-label="Close" className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"><X size={20} /></button>
+                <button type="button" onClick={() => !busy && !uploading && setEditing(null)} aria-label="Close" className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"><X size={20} /></button>
               </div>
               {renderFormFields()}
               <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
-                <button type="button" disabled={busy} onClick={() => setEditing(null)} className="btn-outline-dark">Cancel</button>
-                <button className="btn-blue" disabled={busy}>
-                  {busy && <Loader2 size={16} className="animate-spin" />}
-                  {busy ? 'Saving…' : 'Save changes'}
+                <button type="button" disabled={busy || uploading} onClick={() => setEditing(null)} className="btn-outline-dark">Cancel</button>
+                <button className="btn-blue" disabled={busy || uploading}>
+                  {(busy || uploading) && <Loader2 size={16} className="animate-spin" />}
+                  {uploading ? 'Uploading…' : busy ? 'Saving…' : 'Save changes'}
                 </button>
               </div>
             </motion.form>

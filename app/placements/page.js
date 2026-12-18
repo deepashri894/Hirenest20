@@ -2,7 +2,6 @@ import { CheckCircle2 } from 'lucide-react';
 import { getCountries } from '@/lib/data';
 import PageHero from '@/components/PageHero';
 import CountryCard from '@/components/CountryCard';
-import CountryEnquiry from '@/components/CountryEnquiry';
 import Reveal from '@/components/Reveal';
 import SectionHeading from '@/components/SectionHeading';
 
@@ -38,7 +37,6 @@ export default async function Placements() {
                 </div>
                 <h2 className="mt-3 text-3xl font-extrabold">Placements in {c.name}</h2>
                 <p className="mt-4 text-slate-600">{c.details}</p>
-                <CountryEnquiry country={c} countries={countries} />
               </Reveal>
               <Reveal variant="right" delay={0.1}>
                 <div className="card p-7">
