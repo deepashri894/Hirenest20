@@ -1,11 +1,12 @@
 import Link from 'next/link';
-import { ArrowRight, Compass, GraduationCap, HeartHandshake, Globe2, Users, UserCheck, ClipboardList, SearchCheck, Handshake, Quote } from 'lucide-react';
-import { getContent, getCountries, getJobs, getTestimonials, countryName } from '@/lib/data';
+import { ArrowRight, Compass, GraduationCap, HeartHandshake, Globe2, Users, UserCheck, ClipboardList, SearchCheck, Handshake } from 'lucide-react';
+import { getContent, getCountries, getJobs, countryName } from '@/lib/data';
 import HeroSection from '@/components/HeroSection';
 import CountryCard from '@/components/CountryCard';
 import JobCard from '@/components/JobCard';
 import Reveal from '@/components/Reveal';
 import SectionHeading from '@/components/SectionHeading';
+import FeedbackForm from '@/components/FeedbackForm';
 
 export const revalidate = 0;
 
@@ -26,10 +27,9 @@ const steps = [
 ];
 
 export default async function Home() {
-  const [content, countries, jobs, testimonials] = await Promise.all([getContent(), getCountries(), getJobs(), getTestimonials()]);
+  const [content, countries, jobs] = await Promise.all([getContent(), getCountries(), getJobs()]);
   const featured = jobs.slice(0, 6);
   const sampleJobs = featured.some((j) => j.is_sample);
-  const sampleStories = testimonials.some((t) => t.is_sample);
 
   return (
     <>
@@ -95,31 +95,16 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Success stories */}
+      {/* Feedback */}
       <section className="section bg-brand-light">
         <div className="container-x">
-          <SectionHeading eyebrow="Success Stories" title="Candidate Success Stories"
-            text={sampleStories ? 'Placeholder testimonials are shown until genuine candidate stories are shared with consent.' : 'Hear from candidates we have supported.'} />
-          <div className="grid gap-6 md:grid-cols-3">
-            {testimonials.slice(0, 3).map((t, i) => (
-              <Reveal key={t.id} delay={i * 0.09}>
-                <figure className="card h-full p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-lift">
-                  <Quote className="text-accent" size={28} />
-                  <blockquote className="mt-3 text-slate-600">{t.quote}</blockquote>
-                  <figcaption className="mt-6 flex items-center gap-3">
-                    {t.photo_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={t.photo_url} alt={t.name} loading="lazy" className="h-12 w-12 rounded-full object-cover" />
-                    ) : (
-                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 font-bold text-brand">{t.name?.[0] || '?'}</span>
-                    )}
-                    <span><span className="block font-semibold text-brand-dark">{t.name}</span><span className="text-sm text-slate-500">{t.country}</span></span>
-                  </figcaption>
-                  {t.is_sample && <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-accent-dark">Sample content</p>}
-                </figure>
-              </Reveal>
-            ))}
-          </div>
+          <SectionHeading eyebrow="Feedback" title="Share Your Experience"
+            text="Tell us how HireNest can improve your career placement experience." />
+          <Reveal variant="up" className="mx-auto max-w-3xl">
+            <div className="card p-7 sm:p-9">
+              <FeedbackForm />
+            </div>
+          </Reveal>
         </div>
       </section>
 
