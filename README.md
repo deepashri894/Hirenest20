@@ -19,6 +19,7 @@ The website writes to Google Sheets through an Apps Script web app attached to y
 2. Replace the editor contents with [`google-apps-script/Code.gs`](./google-apps-script/Code.gs), then save.
 3. Select `setupHireNest` and click **Run**. Approve the requested spreadsheet access. In the execution log, copy the token it prints. Run setup only once unless you need to initialize this spreadsheet again.
 4. Choose **Deploy → New deployment → Web app**. Set **Execute as** to **Me** and **Who has access** to **Anyone**, then deploy and authorize if prompted. Copy the web app URL ending in `/exec`.
+   If you update `Code.gs` later, open **Deploy → Manage deployments**, edit the existing deployment, select **New version**, and deploy it. The URL stays the same.
 5. In the project-root `.env.local`, add the web app URL and token:
 
    ```env

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, Compass, GraduationCap, HeartHandshake, Globe2, Users, UserCheck, ClipboardList, SearchCheck, Handshake } from 'lucide-react';
-import { getContent, getCountries, getJobs, countryName } from '@/lib/data';
+import { getContent, getCountries, getJobs, getTestimonials, countryName } from '@/lib/data';
 import HeroSection from '@/components/HeroSection';
 import CountryCard from '@/components/CountryCard';
 import JobCard from '@/components/JobCard';
@@ -27,7 +27,7 @@ const steps = [
 ];
 
 export default async function Home() {
-  const [content, countries, jobs] = await Promise.all([getContent(), getCountries(), getJobs()]);
+  const [content, countries, jobs, testimonials] = await Promise.all([getContent(), getCountries(), getJobs(), getTestimonials()]);
   const featured = jobs.slice(0, 6);
   const sampleJobs = featured.some((j) => j.is_sample);
 
@@ -102,7 +102,7 @@ export default async function Home() {
             text="Tell us how HireNest can improve your career placement experience." />
           <Reveal variant="up" className="mx-auto max-w-3xl">
             <div className="card p-7 sm:p-9">
-              <FeedbackForm />
+              <FeedbackForm initialFeedback={testimonials} />
             </div>
           </Reveal>
         </div>

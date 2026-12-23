@@ -4,7 +4,7 @@ const SHEETS = {
   jobs: ['id', 'created_at', 'updated_at', 'title', 'country_slug', 'industry', 'experience', 'job_type', 'description', 'requirements', 'is_active', 'is_sample'],
   internships: ['id', 'created_at', 'updated_at', 'title', 'field', 'duration', 'location', 'description', 'eligibility', 'is_active'],
   countries: ['slug', 'name', 'code', 'sort', 'tagline', 'description', 'details', 'categories', 'image_url'],
-  testimonials: ['id', 'created_at', 'updated_at', 'name', 'country', 'quote', 'photo_url', 'is_sample', 'is_active'],
+  testimonials: ['id', 'created_at', 'updated_at', 'name', 'country', 'quote', 'photo_url', 'is_sample', 'is_active', 'rating'],
   site_content: ['key', 'value'],
 };
 

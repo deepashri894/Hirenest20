@@ -274,9 +274,10 @@ export default function Admin() {
                   { name: 'categories', label: 'Job categories', type: 'list' },
                 ]} />}
               {tab === 'testimonials' && <ResourceManager table="testimonials" title="Testimonials" hint="Only add genuine testimonials with the candidate’s consent."
-                columns={['name', 'country', 'is_sample', 'is_active']}
+                columns={['name', 'country', 'rating', 'is_sample', 'is_active']}
                 fields={[
                   { name: 'name', label: 'Candidate name', required: true }, { name: 'country', label: 'Country' }, { name: 'photo_url', label: 'Photo URL' },
+                  { name: 'rating', label: 'Rating (out of 5)' },
                   { name: 'quote', label: 'Testimonial', type: 'textarea', required: true },
                   { name: 'is_sample', label: 'Sample / placeholder', type: 'bool' }, { name: 'is_active', label: 'Active', type: 'bool' },
                 ]} />}

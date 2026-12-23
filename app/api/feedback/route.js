@@ -12,7 +12,7 @@ export async function POST(request) {
   if (body.website) return NextResponse.json({ ok: true });
 
   const errors = {};
-  if (!body.full_name || body.full_name.trim().length < 2) {
+  if (typeof body.full_name !== 'string' || body.full_name.trim().length < 2) {
     errors.full_name = 'Please enter your full name.';
   }
   if (!body.rating || !['1', '2', '3', '4', '5'].includes(String(body.rating))) {
@@ -27,18 +27,17 @@ export async function POST(request) {
   }
 
   try {
-    await appendSheetRecord('enquiries', {
-      full_name: body.full_name.trim().slice(0, 200),
-      email: '',
-      phone: '',
+    const message = typeof body.message === 'string' ? body.message.trim().slice(0, 2000) : '';
+    const testimonial = await appendSheetRecord('testimonials', {
+      name: body.full_name.trim().slice(0, 200),
       country: '',
-      job_role: `Feedback - ${body.rating} star`,
-      qualification: '',
-      experience: '',
-      message: typeof body.message === 'string' ? body.message.trim().slice(0, 2000) : '',
-      source: 'homepage-feedback',
+      quote: message || `Rated HireNest ${body.rating} out of 5 stars.`,
+      photo_url: '',
+      is_sample: false,
+      is_active: true,
+      rating: Number(body.rating),
     });
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, data: testimonial });
   } catch (error) {
     console.error('Unable to save homepage feedback to Google Sheets:', error);
     return NextResponse.json({ error: 'Something went wrong while saving. Please try again.' }, { status: 500 });

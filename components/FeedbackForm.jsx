@@ -4,11 +4,12 @@ import { useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2, Star } from 'lucide-react';
 import Toast from './Toast';
 
-export default function FeedbackForm() {
+export default function FeedbackForm({ initialFeedback = [] }) {
   const [values, setValues] = useState({ rating: '' });
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState({ state: 'idle', message: '' });
   const [toast, setToast] = useState('');
+  const [feedback, setFeedback] = useState(initialFeedback);
 
   const set = (event) => setValues((current) => ({
     ...current,
@@ -39,6 +40,7 @@ export default function FeedbackForm() {
         return;
       }
 
+      setFeedback((current) => [data.data, ...current]);
       setStatus({ state: 'success', message: 'Thank you! Your feedback has been received.' });
       setToast('Feedback submitted successfully!');
       setValues({ rating: '' });
@@ -47,21 +49,36 @@ export default function FeedbackForm() {
     }
   }
 
-  if (status.state === 'success') {
-    return (
-      <div className="rounded-2xl bg-green-50 p-8 text-center ring-1 ring-green-200" role="status">
-        <CheckCircle2 className="mx-auto text-green-600" size={44} />
-        <p className="mt-3 font-semibold text-green-800">{status.message}</p>
-        <button type="button" className="btn-blue mt-5" onClick={() => setStatus({ state: 'idle', message: '' })}>
-          Send more feedback
-        </button>
-      </div>
-    );
-  }
-
   return (
     <>
       <Toast message={toast} type="success" onClose={() => setToast('')} />
+      {feedback.length > 0 && (
+        <div className="mb-8" aria-label="Community feedback">
+          <h3 className="mb-3 text-lg font-bold">Feedback from our community</h3>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {feedback.map((item) => (
+              <article key={item.id} className="rounded-xl bg-white p-5 ring-1 ring-slate-200">
+                <div className="flex gap-1" aria-label={`${item.rating || 0} out of 5 stars`}>
+                  {[1, 2, 3, 4, 5].map((rating) => (
+                    <Star key={rating} size={16} className={Number(item.rating) >= rating ? 'fill-accent text-accent' : 'text-slate-300'} />
+                  ))}
+                </div>
+                <p className="mt-3 whitespace-pre-wrap text-sm text-slate-700">{item.quote}</p>
+                <p className="mt-3 text-sm font-semibold text-brand-dark">{item.name}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
+      {status.state === 'success' ? (
+        <div className="rounded-2xl bg-green-50 p-8 text-center ring-1 ring-green-200" role="status">
+          <CheckCircle2 className="mx-auto text-green-600" size={44} />
+          <p className="mt-3 font-semibold text-green-800">{status.message}</p>
+          <button type="button" className="btn-blue mt-5" onClick={() => setStatus({ state: 'idle', message: '' })}>
+            Send more feedback
+          </button>
+        </div>
+      ) : (
       <form onSubmit={onSubmit} noValidate className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="feedback-name" className="label">Full Name *</label>
@@ -108,6 +125,7 @@ export default function FeedbackForm() {
           </button>
         </div>
       </form>
+      )}
     </>
   );
 }
