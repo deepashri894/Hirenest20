@@ -1,0 +1,477 @@
+.backdrop {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 5rem 1.25rem 2rem;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(35, 83, 125, 0.5), transparent 55%),
+    rgba(5, 20, 42, 0.78);
+  backdrop-filter: blur(7px);
+}
+
+.popup {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: min(940px, 100%);
+  min-height: 480px;
+  grid-template-columns: 1.12fr 0.88fr;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 88% 16%, rgba(255, 255, 255, 0.96), transparent 23%),
+    linear-gradient(130deg, #fff 0%, #f4f8fc 56%, #f9f4e9 100%);
+  box-shadow: 0 32px 100px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(244, 208, 126, 0.28);
+}
+
+.topRule {
+  position: absolute;
+  z-index: 4;
+  inset: 0 0 auto;
+  height: 5px;
+  background: linear-gradient(90deg, #b9343f, #f1c763 45%, #e8a837 70%, #b9343f);
+}
+
+.close {
+  position: absolute;
+  z-index: 5;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid rgba(22, 48, 77, 0.12);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.84);
+  color: #17345a;
+  transition: color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.close:hover {
+  transform: rotate(6deg);
+  background: #17345a;
+  color: white;
+}
+
+.close:focus-visible,
+.continue:focus-visible {
+  outline: 3px solid #d6a53f;
+  outline-offset: 3px;
+}
+
+.copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 58px 20px 46px 58px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 32px;
+  color: #153659;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.logo {
+  width: 50px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.brandAccent {
+  color: #dc8d27;
+}
+
+.brand small {
+  display: block;
+  margin-top: 1px;
+  color: #77869a;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.title {
+  max-width: 520px;
+  margin: 0;
+  color: #112e50;
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+}
+
+.titleAccent {
+  color: #b8323b;
+  text-shadow: 0 3px 14px rgba(184, 50, 59, 0.12);
+}
+
+.subtitle {
+  max-width: 440px;
+  margin: 19px 0 0;
+  color: #50647b;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.subtitleAccent {
+  color: #a76e1e;
+  font-weight: 700;
+}
+
+.continue {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 27px;
+  padding: 0 19px;
+  border: 0;
+  border-radius: 13px;
+  background: #173b63;
+  box-shadow: 0 8px 20px rgba(23, 59, 99, 0.19);
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.continue:hover {
+  transform: translateY(-2px);
+  background: #0e2d4d;
+  box-shadow: 0 11px 24px rgba(23, 59, 99, 0.26);
+}
+
+.continue svg {
+  color: #f3cf75;
+  transition: transform 180ms ease;
+}
+
+.continue:hover svg {
+  transform: translateX(3px);
+}
+
+.treeScene {
+  position: relative;
+  display: flex;
+  min-height: 440px;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  padding: 32px 20px 14px;
+  background:
+    radial-gradient(ellipse at 52% 64%, rgba(231, 240, 246, 0.9), transparent 58%),
+    linear-gradient(150deg, rgba(233, 241, 248, 0.36), rgba(250, 244, 225, 0.52));
+}
+
+.treeHalo {
+  position: absolute;
+  top: 17%;
+  left: 50%;
+  width: 270px;
+  height: 270px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: rgba(255, 226, 150, 0.35);
+  filter: blur(36px);
+  animation: haloPulse 4s ease-in-out infinite;
+}
+
+.tree {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 300px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 13px 15px rgba(10, 52, 48, 0.16));
+}
+
+.treeSway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: treeSway 5s ease-in-out infinite;
+}
+
+.treeStar {
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 8px rgba(255, 212, 96, 0.85));
+  animation: starGlow 2.4s ease-in-out infinite;
+}
+
+.garland {
+  opacity: 0.82;
+}
+
+.ornament {
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 1.5px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.18));
+}
+
+.ornamentRed {
+  fill: #d64d50;
+}
+
+.ornamentGold {
+  fill: #f2c75e;
+}
+
+.ornamentBlue {
+  fill: #c7e4f2;
+}
+
+.treeLight {
+  fill: #fff4bd;
+  filter: drop-shadow(0 0 5px #ffe991);
+  animation: lightFlicker 1.8s ease-in-out infinite alternate;
+}
+
+.treeLight:nth-of-type(3n) {
+  animation-delay: -0.8s;
+}
+
+.sparkle {
+  position: absolute;
+  z-index: 2;
+  color: #d4a84e;
+  text-shadow: 0 0 13px rgba(234, 195, 91, 0.8);
+  animation: sparkle 2.5s ease-in-out infinite;
+}
+
+.sparkleOne {
+  top: 20%;
+  left: 16%;
+  font-size: 25px;
+}
+
+.sparkleTwo {
+  top: 32%;
+  right: 13%;
+  color: #a82d3b;
+  font-size: 28px;
+  animation-delay: -0.9s;
+}
+
+.sparkleThree {
+  right: 21%;
+  bottom: 23%;
+  font-size: 17px;
+  animation-delay: -1.5s;
+}
+
+.snowLayer {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snowflake {
+  position: absolute;
+  top: -25px;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+  animation-name: snowFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.sleigh {
+  position: fixed;
+  z-index: 3;
+  top: 3vh;
+  left: -250px;
+  width: 170px;
+  pointer-events: none;
+  animation: sleighFlight 20s linear -10s infinite;
+}
+
+.sleighArt {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.18));
+}
+
+@keyframes snowFall {
+  0% { transform: translate3d(0, -5vh, 0) rotate(0); }
+  50% { transform: translate3d(var(--snow-drift), 48vh, 0) rotate(170deg); }
+  100% { transform: translate3d(0, 108vh, 0) rotate(340deg); }
+}
+
+@keyframes sleighFlight {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(calc(100vw + 500px), 20px, 0); }
+}
+
+@keyframes treeSway {
+  0%, 100% { transform: rotate(-1deg); }
+  50% { transform: rotate(1deg); }
+}
+
+@keyframes starGlow {
+  0%, 100% { opacity: 0.82; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.07); }
+}
+
+@keyframes lightFlicker {
+  from { opacity: 0.58; }
+  to { opacity: 1; }
+}
+
+@keyframes haloPulse {
+  0%, 100% { opacity: 0.65; transform: translateX(-50%) scale(0.92); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 0.36; transform: scale(0.78) rotate(-8deg); }
+  50% { opacity: 1; transform: scale(1.12) rotate(9deg); }
+}
+
+@media (max-width: 700px) {
+  .backdrop {
+    align-items: flex-start;
+    padding: max(3.5rem, env(safe-area-inset-top)) 14px 52px;
+  }
+
+  .popup {
+    width: min(500px, 100%);
+    min-height: 0;
+    grid-template-columns: 1fr;
+    border-radius: 24px;
+  }
+
+  .copy {
+    padding: 34px 26px 8px;
+  }
+
+  .brand {
+    margin-bottom: 22px;
+  }
+
+  .title {
+    max-width: 420px;
+    font-size: clamp(2rem, 9.2vw, 2.8rem);
+  }
+
+  .subtitle {
+    margin-top: 14px;
+    font-size: 14px;
+  }
+
+  .continue {
+    margin-top: 20px;
+  }
+
+  .treeScene {
+    min-height: 290px;
+    padding: 0 10px 0;
+  }
+
+  .tree {
+    width: min(250px, 70vw);
+  }
+
+  .treeHalo {
+    top: 7%;
+    width: 210px;
+    height: 210px;
+  }
+
+  .close {
+    top: 13px;
+    right: 13px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .snowflake:nth-child(n + 19) {
+    display: none;
+  }
+
+  .sleigh {
+    top: 5px;
+    width: 100px;
+    animation-duration: 22s;
+    animation-delay: -11s;
+  }
+}
+
+@media (max-height: 600px) and (min-width: 701px) {
+  .backdrop {
+    padding: 20px 20px 24px;
+  }
+
+  .popup {
+    min-height: 0;
+  }
+
+  .copy {
+    padding: 28px 16px 24px 36px;
+  }
+
+  .brand {
+    margin-bottom: 16px;
+  }
+
+  .title {
+    font-size: clamp(1.9rem, 3.6vw, 2.55rem);
+  }
+
+  .subtitle {
+    margin-top: 11px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .continue {
+    min-height: 40px;
+    margin-top: 15px;
+  }
+
+  .treeScene {
+    min-height: 340px;
+    padding: 20px 14px;
+  }
+
+  .tree {
+    width: min(100%, 240px);
+  }
+
+  .sleigh {
+    top: 5px;
+    width: 90px;
+    animation-duration: 22s;
+    animation-delay: -11s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake,
+  .sleigh,
+  .treeSway,
+  .treeStar,
+  .treeLight,
+  .treeHalo,
+  .sparkle {
+    animation: none !important;
+  }
+}

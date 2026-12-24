@@ -29,7 +29,6 @@ const steps = [
 export default async function Home() {
   const [content, countries, jobs, testimonials] = await Promise.all([getContent(), getCountries(), getJobs(), getTestimonials()]);
   const featured = jobs.slice(0, 6);
-  const sampleJobs = featured.some((j) => j.is_sample);
 
   return (
     <>
@@ -86,8 +85,7 @@ export default async function Home() {
       {/* Featured jobs */}
       <section className="section">
         <div className="container-x">
-          <SectionHeading eyebrow="Careers" title="Featured Opportunities"
-            text={sampleJobs ? 'The listings below are clearly labelled sample content until real vacancies are published.' : 'Explore current openings and apply today.'} />
+          <SectionHeading eyebrow="Careers" title="Featured Opportunities" />
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((j, i) => <Reveal key={j.id} delay={(i % 3) * 0.07}><JobCard job={j} countryName={countryName(countries, j.country_slug)} /></Reveal>)}
           </div>

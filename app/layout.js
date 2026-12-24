@@ -6,6 +6,7 @@ import WhatsAppButton from '@/components/WhatsAppButton';
 import BackToTop from '@/components/BackToTop';
 import MotionProvider from '@/components/MotionProvider';
 import { BrandIntroOverlay } from '@/components/BrandLoader';
+import ChristmasCelebration from '@/components/ChristmasCelebration';
 import { site } from '@/lib/config';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
@@ -49,6 +50,7 @@ export default function RootLayout({ children }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org) }} />
         <MotionProvider>
           <BrandIntroOverlay />
+          <ChristmasCelebration />
           <Header />
           <main>{children}</main>
           <Footer />

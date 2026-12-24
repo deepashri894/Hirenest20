@@ -1,26 +1,70 @@
 'use client';
 
-import { useState } from 'react';
-import { AlertCircle, CheckCircle2, Loader2, Star } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { AlertCircle, Loader2, Star } from 'lucide-react';
 import Toast from './Toast';
+import FeedbackEditor from './FeedbackEditor';
+
+const submittedEmailStorageKey = 'hirenest-feedback-submitted-emails';
+
+function getSubmittedEmails() {
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(submittedEmailStorageKey) || '[]');
+    return Array.isArray(stored) ? stored.filter((email) => typeof email === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function rememberSubmittedEmail(email) {
+  try {
+    const emails = getSubmittedEmails();
+    window.localStorage.setItem(submittedEmailStorageKey, JSON.stringify([...new Set([...emails, email])]));
+  } catch {
+    // The server still enforces one submission per email if browser storage is unavailable.
+  }
+}
 
 export default function FeedbackForm({ initialFeedback = [] }) {
-  const [values, setValues] = useState({ rating: '' });
+  const router = useRouter();
+  const [values, setValues] = useState({ email: '', rating: '' });
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState({ state: 'idle', message: '' });
   const [toast, setToast] = useState('');
   const [feedback, setFeedback] = useState(initialFeedback);
 
-  const set = (event) => setValues((current) => ({
-    ...current,
-    [event.target.name]: event.target.value,
-  }));
+  useEffect(() => setFeedback(initialFeedback), [initialFeedback]);
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timeout = window.setTimeout(() => setToast(''), 4000);
+    return () => window.clearTimeout(timeout);
+  }, [toast]);
+  useEffect(() => {
+    const submittedEmails = getSubmittedEmails();
+    if (!submittedEmails.length) return;
+    setValues((current) => ({ ...current, email: submittedEmails[submittedEmails.length - 1] }));
+    setStatus({ state: 'success', message: '' });
+  }, []);
+
+  const set = (event) => {
+    const { name, value } = event.target;
+    setValues((current) => ({ ...current, [name]: value }));
+    if (name === 'email' && getSubmittedEmails().includes(value.trim().toLowerCase())) {
+      setErrors({});
+      setStatus({ state: 'success', message: '' });
+      setToast('Feedback from this email has already been submitted.');
+    }
+  };
 
   async function onSubmit(event) {
     event.preventDefault();
     const found = {};
     if (!values.full_name || values.full_name.trim().length < 2) {
       found.full_name = 'Please enter your full name.';
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((values.email || '').trim())) {
+      found.email = 'Please enter a valid email address.';
     }
     if (!values.rating) found.rating = 'Please select a rating.';
     setErrors(found);
@@ -31,7 +75,7 @@ export default function FeedbackForm({ initialFeedback = [] }) {
       const response = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, email: values.email.trim().toLowerCase() }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -40,10 +84,11 @@ export default function FeedbackForm({ initialFeedback = [] }) {
         return;
       }
 
-      setFeedback((current) => [data.data, ...current]);
-      setStatus({ state: 'success', message: 'Thank you! Your feedback has been received.' });
+      const email = values.email.trim().toLowerCase();
+      rememberSubmittedEmail(email);
+      setStatus({ state: 'success', message: '' });
       setToast('Feedback submitted successfully!');
-      setValues({ rating: '' });
+      router.refresh();
     } catch {
       setStatus({ state: 'error', message: 'Network error. Please check your connection and try again.' });
     }
@@ -68,22 +113,20 @@ export default function FeedbackForm({ initialFeedback = [] }) {
               </article>
             ))}
           </div>
+          <FeedbackEditor initialEmail={values.email} />
         </div>
       )}
-      {status.state === 'success' ? (
-        <div className="rounded-2xl bg-green-50 p-8 text-center ring-1 ring-green-200" role="status">
-          <CheckCircle2 className="mx-auto text-green-600" size={44} />
-          <p className="mt-3 font-semibold text-green-800">{status.message}</p>
-          <button type="button" className="btn-blue mt-5" onClick={() => setStatus({ state: 'idle', message: '' })}>
-            Send more feedback
-          </button>
-        </div>
-      ) : (
+      {status.state !== 'success' && (
       <form onSubmit={onSubmit} noValidate className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="feedback-name" className="label">Full Name *</label>
           <input id="feedback-name" name="full_name" className="input" autoComplete="name" value={values.full_name || ''} onChange={set} placeholder="Your full name" />
           {errors.full_name && <p className="mt-1 text-xs text-red-600">{errors.full_name}</p>}
+        </div>
+        <div>
+          <label htmlFor="feedback-email" className="label">Email Address *</label>
+          <input id="feedback-email" name="email" type="email" className="input" autoComplete="email" value={values.email} onChange={set} placeholder="you@example.com" />
+          {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
         </div>
         <fieldset>
           <legend className="label">How would you rate us? *</legend>
