@@ -263,11 +263,11 @@ export default function Admin() {
                   { name: 'duration', label: 'Duration' }, { name: 'eligibility', label: 'Eligibility' },
                   { name: 'description', label: 'Description', type: 'textarea' }, { name: 'is_active', label: 'Active', type: 'bool' },
                 ]} />}
-              {tab === 'countries' && <ResourceManager table="countries" pk="slug" order="sort" ascending canCreate={false} canDelete={false} title="Country information"
+              {tab === 'countries' && <ResourceManager table="countries" pk="slug" order="sort" ascending canDelete={false} title="Country information"
                 hint="Update descriptions, job categories and landmark image URLs."
                 columns={['name', 'tagline', 'categories']}
                 fields={[
-                  { name: 'slug', label: 'Slug (cannot change)', immutable: true }, { name: 'name', label: 'Name', required: true },
+                  { name: 'slug', label: 'Slug (cannot change)', immutable: true, required: true }, { name: 'name', label: 'Name', required: true },
                   { name: 'code', label: 'ISO flag code (e.g. ae)' }, { name: 'tagline', label: 'Tagline' },
                   { name: 'image_url', label: 'Landmark image URL' }, { name: 'sort', label: 'Sort order' },
                   { name: 'description', label: 'Short description', type: 'textarea' }, { name: 'details', label: 'Detailed description', type: 'textarea' },

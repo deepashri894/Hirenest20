@@ -21,6 +21,7 @@ const destinationImages = {
   india: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/India_Gate_in_New_Delhi_03-2016.jpg?width=1200',
   maldives: '/destinations-maldives.jpg',
   'hong-kong': '/destinations-hong-kong.jpg',
+  germany: '/destinations-germany.png',
 };
 
 export default function CountryCard({ country, index = 0 }) {

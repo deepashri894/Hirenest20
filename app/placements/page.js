@@ -7,8 +7,8 @@ import SectionHeading from '@/components/SectionHeading';
 
 export const revalidate = 0;
 export const metadata = {
-  title: 'International Job Placement – Kuwait, Dubai, Thailand, Mauritius, Maldives, Hong Kong',
-  description: 'Overseas placement consultancy for abroad job opportunities in Kuwait, Thailand, Dubai, Mauritius, India, Maldives and Hong Kong. Foreign job opportunities for freshers.',
+  title: 'International Job Placement – Kuwait, Dubai, Thailand, Mauritius, Maldives, Hong Kong, Germany',
+  description: 'Overseas placement consultancy for abroad job opportunities in Kuwait, Thailand, Dubai, Mauritius, India, Maldives, Hong Kong and Germany. Foreign job opportunities for freshers.',
   alternates: { canonical: '/placements' },
 };
 
@@ -16,7 +16,7 @@ export default async function Placements() {
   const countries = await getCountries();
   return (
     <>
-      <PageHero eyebrow="International Placements" title="Career opportunities across seven destinations" text="Explore overseas placement support for Kuwait, Thailand, Dubai, Mauritius, India, Maldives and Hong Kong." />
+      <PageHero eyebrow="International Placements" title="Career opportunities across eight destinations" text="Explore overseas placement support for Kuwait, Thailand, Dubai, Mauritius, India, Maldives, Hong Kong and Germany." />
       <section className="section bg-brand-light">
         <div className="container-x">
           <SectionHeading title="Choose your destination" />
