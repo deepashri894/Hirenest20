@@ -1,0 +1,435 @@
+.overlay {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  padding: clamp(5rem, 9vh, 7rem) 1.25rem 3.75rem;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(12, 87, 124, 0.38), transparent 49%),
+    radial-gradient(ellipse at 50% 100%, rgba(7, 59, 92, 0.68), transparent 53%),
+    linear-gradient(145deg, #041726 0%, #06243a 48%, #071b2b 100%);
+  color: #fff;
+}
+
+.ambient {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 16% 24%, rgba(247, 148, 29, 0.11) 0, transparent 1px),
+    radial-gradient(circle at 80% 18%, rgba(255, 255, 255, 0.16) 0, transparent 1px),
+    radial-gradient(circle at 70% 76%, rgba(139, 203, 232, 0.16) 0, transparent 1.5px),
+    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.025), transparent 55%);
+  background-size: 173px 171px, 239px 223px, 197px 211px, auto;
+  opacity: 0.75;
+}
+
+.fireworks {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.skip {
+  position: absolute;
+  z-index: 2;
+  top: max(1.3rem, env(safe-area-inset-top));
+  right: max(1.4rem, env(safe-area-inset-right));
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(255, 255, 255, 0.79);
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.skip:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.skip:focus-visible,
+.explore:focus-visible,
+.replay:focus-visible {
+  outline: 2px solid #f6d68a;
+  outline-offset: 4px;
+}
+
+.content {
+  position: relative;
+  width: min(100%, 920px);
+  text-align: center;
+}
+
+.countdown {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.eyebrow {
+  margin: 0;
+  color: #e9bd67;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.countdownTitle {
+  max-width: 760px;
+  margin: 1.35rem 0 0;
+  color: white;
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: clamp(2.1rem, 5.3vw, 4.65rem);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1.09;
+  text-wrap: balance;
+}
+
+.countdownTitle span {
+  display: block;
+  color: #f2cb77;
+  font-weight: 700;
+  text-shadow: 0 0 36px rgba(242, 203, 119, 0.16);
+}
+
+.timer {
+  display: grid;
+  width: min(100%, 690px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.55rem, 2.4vw, 1.25rem);
+  margin-top: clamp(2rem, 6vh, 3.6rem);
+}
+
+.timeUnit {
+  position: relative;
+  display: flex;
+  min-height: clamp(100px, 15vw, 144px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.06), 0 16px 42px rgba(0, 0, 0, 0.13);
+  backdrop-filter: blur(8px);
+}
+
+.timeValue {
+  display: block;
+  width: 2ch;
+  height: 1em;
+  color: #fff;
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: clamp(2.2rem, 6.5vw, 4.25rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.065em;
+  line-height: 1;
+  text-shadow: 0 0 24px rgba(133, 201, 231, 0.16);
+}
+
+.number {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+.timeLabel {
+  margin-top: 0.7rem;
+  color: rgba(220, 232, 242, 0.63);
+  font-size: clamp(0.56rem, 1.4vw, 0.68rem);
+  font-weight: 600;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.timezone {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 1.7rem 0 0;
+  color: rgba(220, 232, 242, 0.58);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.timezone span {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #e9bd67;
+}
+
+.celebration {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.headline {
+  margin: 0.9rem 0 0;
+  color: white;
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: clamp(2.2rem, 7.4vw, 5.3rem);
+  font-weight: 800;
+  letter-spacing: -0.065em;
+  line-height: 1;
+  text-shadow: 0 5px 35px rgba(122, 194, 225, 0.2);
+  text-wrap: balance;
+}
+
+.headline span {
+  color: #f2cb77;
+  text-shadow: 0 0 32px rgba(242, 203, 119, 0.22);
+}
+
+.brandReveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: clamp(0.7rem, 2vh, 1.25rem);
+}
+
+.logo {
+  width: clamp(66px, 10vh, 94px);
+  height: clamp(55px, 8.5vh, 80px);
+  object-fit: contain;
+}
+
+.brandName {
+  margin-top: 0.1rem;
+  color: #fff;
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+}
+
+.brandRule {
+  width: 35px;
+  height: 2px;
+  margin-top: 0.75rem;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #0875a9, #f7941d);
+}
+
+.message {
+  max-width: 640px;
+  margin-top: clamp(0.8rem, 2vh, 1.3rem);
+}
+
+.tagline {
+  margin: 0;
+  color: #f2cb77;
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: clamp(0.9rem, 2.2vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.wishes {
+  margin: 0.75rem auto 0;
+  color: rgba(229, 238, 245, 0.78);
+  font-size: clamp(0.79rem, 1.7vw, 0.92rem);
+  line-height: 1.7;
+  text-wrap: balance;
+}
+
+.signoff {
+  margin: 0.85rem 0 0;
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.business {
+  margin: 0.35rem 0 0;
+  color: rgba(220, 232, 242, 0.53);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: clamp(1.15rem, 2.6vh, 1.7rem);
+}
+
+.explore {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1.35rem;
+  border: 1px solid rgba(255, 226, 164, 0.7);
+  border-radius: 999px;
+  background: linear-gradient(115deg, #f2c56c, #e99b37);
+  box-shadow: 0 8px 34px rgba(230, 160, 61, 0.18);
+  color: #102b40;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.explore:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 11px 38px rgba(230, 160, 61, 0.3);
+}
+
+.replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 0;
+  background: transparent;
+  color: rgba(220, 232, 242, 0.6);
+  font-size: 0.7rem;
+  transition: color 180ms ease;
+}
+
+.replay:hover {
+  color: white;
+}
+
+.bottomNote {
+  position: absolute;
+  bottom: max(1.1rem, env(safe-area-inset-bottom));
+  left: 50%;
+  color: rgba(220, 232, 242, 0.34);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.bottomNote span {
+  padding: 0 0.25rem;
+  color: #e9bd67;
+}
+
+@media (max-width: 540px) {
+  .overlay {
+    padding: 5.4rem 1rem 3.2rem;
+  }
+
+  .skip {
+    top: max(0.9rem, env(safe-area-inset-top));
+    right: max(0.9rem, env(safe-area-inset-right));
+    min-height: 39px;
+    font-size: 0.69rem;
+  }
+
+  .eyebrow {
+    font-size: 0.59rem;
+    letter-spacing: 0.18em;
+  }
+
+  .timer {
+    gap: 0.45rem;
+    margin-top: 2.35rem;
+  }
+
+  .timeUnit {
+    min-height: 91px;
+    border-radius: 13px;
+  }
+
+  .timeLabel {
+    margin-top: 0.6rem;
+    letter-spacing: 0.1em;
+  }
+
+  .timezone {
+    margin-top: 1.4rem;
+    font-size: 0.57rem;
+    letter-spacing: 0.12em;
+  }
+
+  .headline {
+    max-width: 430px;
+    line-height: 1.05;
+  }
+
+  .brandReveal {
+    margin-top: 0.75rem;
+  }
+
+  .message {
+    margin-top: 0.8rem;
+  }
+
+  .wishes {
+    max-width: 380px;
+  }
+
+  .actions {
+    margin-top: 1.1rem;
+  }
+}
+
+@media (max-height: 680px) and (min-width: 541px) {
+  .overlay {
+    padding-top: 4rem;
+    padding-bottom: 3rem;
+  }
+
+  .brandReveal {
+    margin-top: 0.45rem;
+  }
+
+  .logo {
+    width: 60px;
+    height: 48px;
+  }
+
+  .message {
+    margin-top: 0.5rem;
+  }
+
+  .wishes {
+    margin-top: 0.4rem;
+  }
+
+  .signoff {
+    margin-top: 0.5rem;
+  }
+
+  .actions {
+    gap: 0.45rem;
+    margin-top: 0.8rem;
+  }
+
+  .explore {
+    min-height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip,
+  .explore,
+  .replay {
+    transition: none;
+  }
+}
