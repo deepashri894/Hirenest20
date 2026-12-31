@@ -151,7 +151,9 @@ export default function ResourceManager({ table, pk = 'id', fields, columns, can
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '');
-      Object.assign(payload, createDefaults || {});
+      Object.entries(createDefaults || {}).forEach(([key, value]) => {
+        if (!(key in payload)) payload[key] = value;
+      });
     }
     try {
       await adminRequest(table, isNew ? 'POST' : 'PUT', payload, isNew ? undefined : __pk);

@@ -1,17 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getVerifiedFeedbackEmail, feedbackEditCookieName } from '@/lib/feedback-edit-auth';
+import { getFeedbackEditEmail } from '@/lib/feedback-edit-auth';
 import { isGoogleSheetsConfigured, listSheetRecords, updateSheetRecord } from '@/lib/google-sheets';
-
-function expireEditCookie(response) {
-  response.cookies.set(feedbackEditCookieName, '', {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
-    path: '/api/feedback/edit',
-    maxAge: 0,
-  });
-  return response;
-}
 
 async function findOwnedFeedback(email) {
   const records = await listSheetRecords('testimonials');
@@ -19,8 +8,8 @@ async function findOwnedFeedback(email) {
 }
 
 export async function GET(request) {
-  const email = getVerifiedFeedbackEmail(request);
-  if (!email) return NextResponse.json({ error: 'Verify your email to edit feedback.' }, { status: 401 });
+  const email = getFeedbackEditEmail(request);
+  if (!email) return NextResponse.json({ error: 'This device is not authorized to edit feedback.' }, { status: 401 });
   if (!isGoogleSheetsConfigured()) {
     return NextResponse.json({ error: 'Feedback editing is unavailable right now.' }, { status: 503 });
   }
@@ -30,6 +19,7 @@ export async function GET(request) {
     if (!record) return NextResponse.json({ error: 'No feedback was found for this email.' }, { status: 404 });
     return NextResponse.json({
       data: {
+        id: String(record.id),
         name: record.name || '',
         quote: record.quote || '',
         rating: String(record.rating || ''),
@@ -42,8 +32,8 @@ export async function GET(request) {
 }
 
 export async function PUT(request) {
-  const email = getVerifiedFeedbackEmail(request);
-  if (!email) return NextResponse.json({ error: 'Verify your email to edit feedback.' }, { status: 401 });
+  const email = getFeedbackEditEmail(request);
+  if (!email) return NextResponse.json({ error: 'This device is not authorized to edit feedback.' }, { status: 401 });
   if (!isGoogleSheetsConfigured()) {
     return NextResponse.json({ error: 'Feedback editing is unavailable right now.' }, { status: 503 });
   }
@@ -75,7 +65,7 @@ export async function PUT(request) {
     });
     if (!updated) return NextResponse.json({ error: 'Your feedback could not be found.' }, { status: 404 });
 
-    return expireEditCookie(NextResponse.json({ ok: true }));
+    return NextResponse.json({ ok: true });
   } catch (error) {
     console.error('Unable to update feedback:', error);
     return NextResponse.json({ error: 'Unable to save your feedback. Please try again.' }, { status: 500 });

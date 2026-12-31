@@ -3,7 +3,7 @@ import { sendFeedbackEditCode, isGoogleSheetsConfigured, verifyFeedbackEditCode 
 import {
   createFeedbackEditSession,
   feedbackEditCookieName,
-  feedbackEditSessionMaxAge,
+  feedbackEditDeviceMaxAge,
 } from '@/lib/feedback-edit-auth';
 
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -57,7 +57,7 @@ export async function POST(request) {
     }
 
     const response = NextResponse.json({ ok: true });
-    return setEditCookie(response, createFeedbackEditSession(email), feedbackEditSessionMaxAge);
+    return setEditCookie(response, createFeedbackEditSession(email), feedbackEditDeviceMaxAge);
   } catch (error) {
     console.error('Unable to verify feedback edit access:', error);
     return NextResponse.json({ error: 'Unable to process the verification request. Please try again.' }, { status: 500 });

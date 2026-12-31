@@ -287,12 +287,14 @@ export default function Admin() {
                   { name: 'description', label: 'Description', type: 'textarea' }, { name: 'is_active', label: 'Active', type: 'bool' },
                 ]} />}
               {tab === 'countries' && <ResourceManager table="countries" pk="slug" order="sort" ascending canDelete={false} title="Country information"
-                hint="Add a country with a name, tagline and job categories."
+                hint="Manage country descriptions, taglines, and job categories."
                 createDefaults={{ code: '', sort: 999, description: '', details: '', image_url: '' }}
-                columns={['name', 'tagline', 'categories']}
+                columns={['name', 'tagline', 'description', 'details', 'categories']}
                 fields={[
                   { name: 'name', label: 'Name', required: true, slugFrom: true },
                   { name: 'tagline', label: 'Tagline' },
+                  { name: 'description', label: 'Card description', type: 'textarea' },
+                  { name: 'details', label: 'Placement page description', type: 'textarea' },
                   { name: 'categories', label: 'Job categories', type: 'list' },
                 ]} />}
               {tab === 'testimonials' && <ResourceManager table="testimonials" title="Testimonials" hint="Only add genuine testimonials with the candidate’s consent."

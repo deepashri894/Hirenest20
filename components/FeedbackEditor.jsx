@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2, Pencil, Star, X } from 'lucide-react';
 import Toast from './Toast';
 
-export default function FeedbackEditor({ initialEmail = '' }) {
+export default function FeedbackEditor({ feedbackId, initialEmail = '', onFeedbackLoaded }) {
   const router = useRouter();
   const [step, setStep] = useState('closed');
   const [email, setEmail] = useState(initialEmail);
@@ -49,6 +49,42 @@ export default function FeedbackEditor({ initialEmail = '' }) {
     }
   }
 
+  async function openEditor() {
+    setBusy(true);
+    setError('');
+    setStep('loading');
+    try {
+      const response = await fetch('/api/feedback/edit', { cache: 'no-store' });
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        setStep('email');
+        return;
+      }
+      if (!response.ok) {
+        setError(data.error || 'Unable to load your feedback.');
+        setStep('error');
+        return;
+      }
+      if (String(data.data.id) !== String(feedbackId)) {
+        setError('This feedback does not belong to the signed-in device.');
+        setStep('error');
+        return;
+      }
+      onFeedbackLoaded?.(String(data.data.id));
+      setDraft({
+        name: data.data.name || '',
+        message: data.data.quote || '',
+        rating: String(data.data.rating || ''),
+      });
+      setStep('edit');
+    } catch {
+      setError('Network error. Please check your connection and try again.');
+      setStep('error');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function verifyCode(event) {
     event.preventDefault();
     setBusy(true);
@@ -71,6 +107,12 @@ export default function FeedbackEditor({ initialEmail = '' }) {
         setError(feedbackData.error || 'Unable to load your feedback.');
         return;
       }
+      if (String(feedbackData.data.id) !== String(feedbackId)) {
+        setError('This feedback does not match the verified email address.');
+        setStep('error');
+        return;
+      }
+      onFeedbackLoaded?.(String(feedbackData.data.id));
       setDraft({
         name: feedbackData.data.name || '',
         message: feedbackData.data.quote || '',
@@ -110,40 +152,39 @@ export default function FeedbackEditor({ initialEmail = '' }) {
     }
   }
 
-  async function closeEditor() {
+  function closeEditor() {
     setError('');
-    setBusy(true);
-    try {
-      const response = await fetch('/api/feedback/edit-access', { method: 'DELETE' });
-      if (!response.ok) {
-        setError('Unable to close the edit session. It will expire automatically.');
-        return;
-      }
-      setStep('closed');
-    } catch {
-      setError('Unable to close the edit session. Please try again.');
-    } finally {
-      setBusy(false);
-    }
+    setStep('closed');
   }
 
   return (
     <>
       <Toast message={toast} type="success" onClose={() => setToast('')} />
       {step === 'closed' ? (
-        <button type="button" className="btn-blue mt-5" onClick={() => { setError(''); setStep('email'); }}>
-          <Pencil size={16} /> Edit your feedback
+        <button
+          type="button"
+          className="mt-4 inline-flex items-center justify-center rounded-full p-2 text-brand transition-colors hover:bg-brand/10 disabled:opacity-50"
+          onClick={openEditor}
+          disabled={busy}
+          aria-label="Edit this feedback"
+          title="Edit this feedback"
+        >
+          {busy ? <Loader2 size={18} className="animate-spin" /> : <Pencil size={18} />}
         </button>
       ) : (
         <div className="mt-5 rounded-2xl bg-white p-5 ring-1 ring-slate-200 sm:p-7">
           <div className="mb-5 flex items-center justify-between gap-4">
             <h4 className="font-bold text-brand-dark">
-              {step === 'email' ? 'Verify your email to edit' : step === 'code' ? 'Enter your verification code' : 'Edit your feedback'}
+              {step === 'loading' ? 'Loading your feedback' : step === 'email' ? 'Verify your email to edit' : step === 'code' ? 'Enter your verification code' : step === 'error' ? 'Unable to load feedback' : 'Edit your feedback'}
             </h4>
             <button type="button" onClick={closeEditor} disabled={busy} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 disabled:opacity-50" aria-label="Close feedback editor">
               <X size={18} />
             </button>
           </div>
+
+          {step === 'loading' && (
+            <p className="flex items-center gap-2 text-sm text-slate-600"><Loader2 size={16} className="animate-spin" /> Loading your feedback...</p>
+          )}
 
           {step === 'email' && (
             <form onSubmit={sendCode} className="grid gap-4 sm:grid-cols-[1fr_auto]">
@@ -208,6 +249,13 @@ export default function FeedbackEditor({ initialEmail = '' }) {
                 </button>
               </div>
             </form>
+          )}
+
+          {step === 'error' && (
+            <button type="button" className="btn-primary" onClick={openEditor} disabled={busy}>
+              {busy && <Loader2 size={16} className="animate-spin" />}
+              Try again
+            </button>
           )}
 
           {error && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</p>}

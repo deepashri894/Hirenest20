@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
 import { appendSheetRecord, isGoogleSheetsConfigured } from '@/lib/google-sheets';
+import {
+  createFeedbackEditSession,
+  feedbackEditCookieName,
+  feedbackEditDeviceMaxAge,
+} from '@/lib/feedback-edit-auth';
 
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -34,12 +39,17 @@ export async function POST(request) {
   if (!isGoogleSheetsConfigured()) {
     return NextResponse.json({ error: 'Submissions are not enabled yet. Please contact us directly via phone or WhatsApp.' }, { status: 503 });
   }
+  if (!process.env.ADMIN_SESSION_SECRET) {
+    return NextResponse.json({ error: 'Feedback submissions are unavailable right now. Please contact us directly.' }, { status: 503 });
+  }
 
   try {
     const message = typeof body.message === 'string' ? body.message.trim().slice(0, 2000) : '';
+    const email = body.email.trim().toLowerCase();
+    const editSession = createFeedbackEditSession(email);
     await appendSheetRecord('testimonials', {
       name: body.full_name.trim().slice(0, 200),
-      email: body.email.trim().toLowerCase(),
+      email,
       country: '',
       quote: message || `Rated HireNest ${body.rating} out of 5 stars.`,
       photo_url: '',
@@ -47,7 +57,15 @@ export async function POST(request) {
       is_active: true,
       rating: Number(body.rating),
     });
-    return NextResponse.json({ ok: true });
+    const response = NextResponse.json({ ok: true });
+    response.cookies.set(feedbackEditCookieName, editSession, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      path: '/api/feedback/edit',
+      maxAge: feedbackEditDeviceMaxAge,
+    });
+    return response;
   } catch (error) {
     console.error('Unable to save homepage feedback to Google Sheets:', error);
     return NextResponse.json({ error: 'Something went wrong while saving. Please try again.' }, { status: 500 });

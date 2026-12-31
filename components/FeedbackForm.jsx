@@ -33,6 +33,9 @@ export default function FeedbackForm({ initialFeedback = [] }) {
   const [status, setStatus] = useState({ state: 'idle', message: '' });
   const [toast, setToast] = useState('');
   const [feedback, setFeedback] = useState(initialFeedback);
+  const [ownFeedbackId, setOwnFeedbackId] = useState('');
+  const [hasSubmittedFeedback, setHasSubmittedFeedback] = useState(false);
+  const [ownershipChecked, setOwnershipChecked] = useState(false);
 
   useEffect(() => setFeedback(initialFeedback), [initialFeedback]);
   useEffect(() => {
@@ -43,8 +46,27 @@ export default function FeedbackForm({ initialFeedback = [] }) {
   useEffect(() => {
     const submittedEmails = getSubmittedEmails();
     if (!submittedEmails.length) return;
+    setHasSubmittedFeedback(true);
     setValues((current) => ({ ...current, email: submittedEmails[submittedEmails.length - 1] }));
     setStatus({ state: 'success', message: '' });
+  }, []);
+  useEffect(() => {
+    let cancelled = false;
+    async function loadOwnedFeedback() {
+      try {
+        const response = await fetch('/api/feedback/edit', { cache: 'no-store' });
+        const data = await response.json().catch(() => ({}));
+        if (!cancelled && response.ok && data.data?.id) {
+          setOwnFeedbackId(String(data.data.id));
+        }
+      } catch (error) {
+        console.error('Unable to identify feedback for this device:', error);
+      } finally {
+        if (!cancelled) setOwnershipChecked(true);
+      }
+    }
+    loadOwnedFeedback();
+    return () => { cancelled = true; };
   }, []);
 
   const set = (event) => {
@@ -86,7 +108,15 @@ export default function FeedbackForm({ initialFeedback = [] }) {
 
       const email = values.email.trim().toLowerCase();
       rememberSubmittedEmail(email);
+      setHasSubmittedFeedback(true);
       setStatus({ state: 'success', message: '' });
+      try {
+        const ownerResponse = await fetch('/api/feedback/edit', { cache: 'no-store' });
+        const ownerData = await ownerResponse.json().catch(() => ({}));
+        if (ownerResponse.ok && ownerData.data?.id) setOwnFeedbackId(String(ownerData.data.id));
+      } catch (error) {
+        console.error('Unable to identify submitted feedback:', error);
+      }
       setToast('Feedback submitted successfully!');
       router.refresh();
     } catch {
@@ -110,10 +140,16 @@ export default function FeedbackForm({ initialFeedback = [] }) {
                 </div>
                 <p className="mt-3 whitespace-pre-wrap text-sm text-slate-700">{item.quote}</p>
                 <p className="mt-3 text-sm font-semibold text-brand-dark">{item.name}</p>
+                {(String(item.id) === ownFeedbackId || (ownershipChecked && hasSubmittedFeedback && !ownFeedbackId)) && (
+                  <FeedbackEditor
+                    feedbackId={item.id}
+                    initialEmail={values.email}
+                    onFeedbackLoaded={(id) => setOwnFeedbackId(id)}
+                  />
+                )}
               </article>
             ))}
           </div>
-          <FeedbackEditor initialEmail={values.email} />
         </div>
       )}
       {status.state !== 'success' && (
