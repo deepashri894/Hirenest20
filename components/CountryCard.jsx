@@ -22,10 +22,19 @@ const destinationImages = {
   maldives: '/destinations-maldives.jpg',
   'hong-kong': '/destinations-hong-kong.jpg',
   germany: '/destinations-germany.png',
+  oman: '/destinations-oman.png',
+  saudi: '/destinations-saudi-arabia.png',
+  'saudi-arabia': '/destinations-saudi-arabia.png',
 };
 
 export default function CountryCard({ country, index = 0 }) {
-  const imageUrl = country.image_url || destinationImages[country.slug];
+  const countrySlug = String(country.slug || '').trim().toLowerCase();
+  const countryName = String(country.name || '').trim().toLowerCase();
+  const imageUrl = countrySlug === 'oman' || countryName === 'oman'
+    ? destinationImages.oman
+    : ['saudi', 'saudi-arabia'].includes(countrySlug) || ['saudi', 'saudi arabia'].includes(countryName)
+      ? destinationImages['saudi-arabia']
+      : country.image_url || destinationImages[countrySlug];
   return (
     <motion.article
       whileHover={{ y: -6 }}
