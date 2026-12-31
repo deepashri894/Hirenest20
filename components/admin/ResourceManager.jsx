@@ -41,7 +41,7 @@ function AnimatedCheckbox({ checked, onChange, label }) {
 }
 
 // Generic CRUD table. `fields`: [{ name, label, type: text|textarea|select|bool|list|url|image, options, required }]
-export default function ResourceManager({ table, pk = 'id', fields, columns, canCreate = true, canDelete = true, order = 'created_at', ascending = false, title, hint }) {
+export default function ResourceManager({ table, pk = 'id', fields, columns, canCreate = true, canDelete = true, order = 'created_at', ascending = false, title, hint, createDefaults }) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(null); // null | {} (new) | row
@@ -141,6 +141,18 @@ export default function ResourceManager({ table, pk = 'id', fields, columns, can
       else if (v === '') v = null;
       return [f.name, v];
     }));
+    if (isNew && table === 'countries') {
+      const slugField = fields.find((f) => f.slugFrom);
+      const countryName = slugField ? vals[slugField.name] : payload.name;
+      payload.slug = String(countryName || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+      Object.assign(payload, createDefaults || {});
+    }
     try {
       await adminRequest(table, isNew ? 'POST' : 'PUT', payload, isNew ? undefined : __pk);
       setEditing(null);

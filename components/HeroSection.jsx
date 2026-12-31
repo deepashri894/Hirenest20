@@ -137,14 +137,16 @@ export default function HeroSection({ content, countries }) {
                   href={`/placements#${c.slug}`}
                   className="flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition-colors hover:border-brand/30 hover:text-brand"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={`https://flagcdn.com/w40/${c.code}.png`}
-                    alt=""
-                    width="20"
-                    height="14"
-                    className="h-3.5 w-5 rounded-sm object-cover"
-                  />
+                  {c.code && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={`https://flagcdn.com/w40/${c.code}.png`}
+                      alt=""
+                      width="20"
+                      height="14"
+                      className="h-3.5 w-5 rounded-sm object-cover"
+                    />
+                  )}
                   {c.name}
                 </Link>
               </motion.div>

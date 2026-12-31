@@ -7,7 +7,7 @@ import ResourceManager from '@/components/admin/ResourceManager';
 import Inbox from '@/components/admin/Inbox';
 import Overview from '@/components/admin/Overview';
 import { BrandLoader } from '@/components/BrandLoader';
-import { countries as seedCountries } from '@/lib/seed';
+import { adminRequest } from '@/components/admin/request';
 
 const tabs = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -80,6 +80,8 @@ export default function Admin() {
   const [configured, setConfigured] = useState(true);
   const [tab, setTab] = useState('overview');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [countryOptions, setCountryOptions] = useState([]);
+  const [countryOptionsError, setCountryOptionsError] = useState('');
 
   async function check() {
     try {
@@ -93,6 +95,25 @@ export default function Admin() {
     }
   }
   useEffect(() => { check(); }, []); // eslint-disable-line
+
+  useEffect(() => {
+    if (state !== 'in' || tab !== 'jobs') return undefined;
+    let active = true;
+    setCountryOptionsError('');
+    adminRequest('countries')
+      .then(({ data }) => {
+        if (active) {
+          setCountryOptions(data.map((country) => ({ value: country.slug, label: country.name })));
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setCountryOptions([]);
+          setCountryOptionsError(error.message);
+        }
+      });
+    return () => { active = false; };
+  }, [state, tab]);
 
   const selectTab = (nextTab) => {
     setTab(nextTab);
@@ -112,7 +133,6 @@ export default function Admin() {
   if (state === 'loading') return <BrandLoader label="Loading admin dashboard…" />;
   if (state === 'out') return <Login onDone={check} />;
 
-  const countryOptions = seedCountries.map((c) => ({ value: c.slug, label: c.name }));
   const logout = async () => {
     await fetch('/api/admin/logout', { method: 'POST' });
     setState('out');
@@ -242,16 +262,19 @@ export default function Admin() {
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
               {tab === 'overview' && <Overview onNavigate={selectTab} />}
-              {tab === 'jobs' && <ResourceManager table="jobs" title="Job vacancies" hint="Add, edit or remove vacancies. Untick “Active” to hide a job."
-                columns={['title', 'country_slug', 'industry', 'job_type', 'is_active']}
-                fields={[
-                  { name: 'title', label: 'Job title', required: true },
-                  { name: 'country_slug', label: 'Country', type: 'select', options: countryOptions, required: true },
-                  { name: 'industry', label: 'Industry' }, { name: 'experience', label: 'Experience required (e.g. Fresher, 1-2 years)' },
-                  { name: 'job_type', label: 'Employment type (Full-time, Contract…)' },
-                  { name: 'description', label: 'Description', type: 'textarea' }, { name: 'requirements', label: 'Requirements', type: 'textarea' },
-                  { name: 'is_active', label: 'Active (visible on site)', type: 'bool' }, { name: 'is_sample', label: 'Sample / placeholder', type: 'bool' },
-                ]} />}
+              {tab === 'jobs' && <>
+                {countryOptionsError && <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{countryOptionsError}</p>}
+                <ResourceManager table="jobs" title="Job vacancies" hint="Add, edit or remove vacancies. Untick “Active” to hide a job."
+                  columns={['title', 'country_slug', 'industry', 'job_type', 'is_active']}
+                  fields={[
+                    { name: 'title', label: 'Job title', required: true },
+                    { name: 'country_slug', label: 'Country', type: 'select', options: countryOptions, required: true },
+                    { name: 'industry', label: 'Industry' }, { name: 'experience', label: 'Experience required (e.g. Fresher, 1-2 years)' },
+                    { name: 'job_type', label: 'Employment type (Full-time, Contract…)' },
+                    { name: 'description', label: 'Description', type: 'textarea' }, { name: 'requirements', label: 'Requirements', type: 'textarea' },
+                    { name: 'is_active', label: 'Active (visible on site)', type: 'bool' }, { name: 'is_sample', label: 'Sample / placeholder', type: 'bool' },
+                  ]} />
+              </>}
               {tab === 'applications' && <Inbox table="applications" title="Candidate applications"
                 fields={['job_title', 'country', 'full_name', 'email', 'phone', 'qualification', 'experience', 'resume_url', 'message']} />}
               {tab === 'enquiries' && <Inbox table="enquiries" title="All enquiries"
@@ -264,13 +287,12 @@ export default function Admin() {
                   { name: 'description', label: 'Description', type: 'textarea' }, { name: 'is_active', label: 'Active', type: 'bool' },
                 ]} />}
               {tab === 'countries' && <ResourceManager table="countries" pk="slug" order="sort" ascending canDelete={false} title="Country information"
-                hint="Update descriptions, job categories and landmark image URLs."
+                hint="Add a country with a name, tagline and job categories."
+                createDefaults={{ code: '', sort: 999, description: '', details: '', image_url: '' }}
                 columns={['name', 'tagline', 'categories']}
                 fields={[
-                  { name: 'slug', label: 'Slug (cannot change)', immutable: true, required: true }, { name: 'name', label: 'Name', required: true },
-                  { name: 'code', label: 'ISO flag code (e.g. ae)' }, { name: 'tagline', label: 'Tagline' },
-                  { name: 'image_url', label: 'Landmark image URL' }, { name: 'sort', label: 'Sort order' },
-                  { name: 'description', label: 'Short description', type: 'textarea' }, { name: 'details', label: 'Detailed description', type: 'textarea' },
+                  { name: 'name', label: 'Name', required: true, slugFrom: true },
+                  { name: 'tagline', label: 'Tagline' },
                   { name: 'categories', label: 'Job categories', type: 'list' },
                 ]} />}
               {tab === 'testimonials' && <ResourceManager table="testimonials" title="Testimonials" hint="Only add genuine testimonials with the candidate’s consent."

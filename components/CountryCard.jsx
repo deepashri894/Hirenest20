@@ -44,14 +44,17 @@ export default function CountryCard({ country, index = 0 }) {
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/70 to-transparent transition-opacity duration-300 group-hover:opacity-90" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={`https://flagcdn.com/w80/${country.code}.png`}
-          alt={`${country.name} flag`}
-          width="48"
-          height="32"
-          loading="lazy"
-          className="absolute left-4 top-4 h-8 w-12 rounded-md object-cover shadow-md ring-2 ring-white transition-transform duration-300 ease-out group-hover:scale-110"
-        />
+        {country.code && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={`https://flagcdn.com/w80/${country.code}.png`}
+            alt={`${country.name} flag`}
+            width="48"
+            height="32"
+            loading="lazy"
+            className="absolute left-4 top-4 h-8 w-12 rounded-md object-cover shadow-md ring-2 ring-white transition-transform duration-300 ease-out group-hover:scale-110"
+          />
+        )}
         <p className="absolute bottom-4 left-4 rounded-full border border-white/20 bg-brand-dark/35 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm transition-colors duration-300 group-hover:border-white/40 group-hover:bg-brand-dark/55">
           {country.tagline}
         </p>

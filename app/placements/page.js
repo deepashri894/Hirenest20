@@ -31,8 +31,10 @@ export default async function Placements() {
             <div className="container-x grid gap-10 lg:grid-cols-[1fr_1.2fr]">
               <Reveal variant="left">
                 <div className="flex items-center gap-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`https://flagcdn.com/w80/${c.code}.png`} alt={`${c.name} flag`} width="48" height="32" loading="lazy" className="h-8 w-12 rounded-md object-cover shadow" />
+                  {c.code && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={`https://flagcdn.com/w80/${c.code}.png`} alt={`${c.name} flag`} width="48" height="32" loading="lazy" className="h-8 w-12 rounded-md object-cover shadow" />
+                  )}
                   <p className="text-sm font-semibold uppercase tracking-widest text-accent">{c.tagline}</p>
                 </div>
                 <h2 className="mt-3 text-3xl font-extrabold">Placements in {c.name}</h2>
